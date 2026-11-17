@@ -6,7 +6,7 @@ import tn.esprit.autoloc.domain.Vehicule;
 
 public interface IVehiculeService extends IGenericService<Vehicule, Long> {
 
-     double  calculTarif(Vehicule vehicule, int nb_jours, VehiculeOffre offre);
+     double  calculTarif(Vehicule vehicule, int nbjours, VehiculeOffre offre);
      Vehicule desaffecte(long id);
     Vehicule desaffecte(long id,long idAgence);
     Equipement affecteEquipement(long idVehicule, long idEquipement);

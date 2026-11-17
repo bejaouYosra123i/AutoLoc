@@ -1,0 +1,13 @@
+tn\esprit\autoloc\service\MaintenanceServiceImplTest.class
+tn\esprit\autoloc\AgenceRepositoryMock.class
+tn\esprit\autoloc\service\ClientServiceImplTest.class
+tn\esprit\autoloc\AgenceTests.class
+tn\esprit\autoloc\service\ReservationServiceImplTest.class
+tn\esprit\autoloc\service\BasicAgenceServiceImplTest.class
+tn\esprit\autoloc\AutolocApiApplicationTests.class
+tn\esprit\autoloc\service\ContratServiceImplTest.class
+tn\esprit\autoloc\service\EmployeServiceImplTest.class
+tn\esprit\autoloc\service\VehiculeServiceImplTest.class
+tn\esprit\autoloc\service\PaiementServiceImplTest.class
+tn\esprit\autoloc\service\AgenceServiceImplTest.class
+tn\esprit\autoloc\service\EquipementServiceImplTest.class

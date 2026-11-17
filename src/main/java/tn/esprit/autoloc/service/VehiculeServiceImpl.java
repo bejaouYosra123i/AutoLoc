@@ -2,7 +2,6 @@ package tn.esprit.autoloc.service;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
@@ -21,13 +20,13 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
 
-    public VehiculeServiceImpl(IVehiculeRepository repository, Map<String, OffreStrategy> offres , IAgenceRepository agenceRepository, IAgenceRepository agenceRepository1, IEquipementRepository equipementRepository) {
-
-
-
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               Map<String, OffreStrategy> offres,
+                               IAgenceRepository agenceRepository,
+                               IEquipementRepository equipementRepository) {
         super(repository);
         this.offres = offres;
-        this.agenceRepository = agenceRepository1;
+        this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
     }
 
@@ -66,9 +65,20 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
         OffreStrategy strategie = offres.get(offre.name());
         if (strategie == null) {
+            strategie = offres.get(toBeanName(offre));
+        }
+        if (strategie == null) {
             throw new IllegalArgumentException("Offre non supportée : " + offre);
         }
         return strategie.calculer(vehicule.getTarifJournalier().doubleValue(), nbJours);
+    }
+
+    private String toBeanName(VehiculeOffre offre) {
+        return switch (offre) {
+            case STANDARD -> "standard";
+            case WEEKEND -> "weekend";
+            case LONGUE_DUREE -> "longueDuree";
+        };
     }
 
     @Override

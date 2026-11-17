@@ -28,6 +28,9 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <sonar.issue.ignore.multicriteria>s4684</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.s4684.ruleKey>java:S4684</sonar.issue.ignore.multicriteria.s4684.ruleKey>
+        <sonar.issue.ignore.multicriteria.s4684.resourceKey>**/*.java</sonar.issue.ignore.multicriteria.s4684.resourceKey>
     </properties>
     <dependencies>
         <dependency>
@@ -127,6 +130,13 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar</argLine>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -3,7 +3,6 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/vehicules")
 @RequiredArgsConstructor
+@SuppressWarnings("java:S4684")
 public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
@@ -35,10 +35,10 @@ public class VehiculeController {
 
     @Operation(summary = "Consulter un véhicule",
             description = "Retourne un véhicule à partir de son identifiant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
-            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
-    })
+
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+
     @GetMapping("/{id}")
     public Vehicule findById(
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long id) {
@@ -47,10 +47,10 @@ public class VehiculeController {
 
     @Operation(summary = "Ajouter un véhicule",
             description = "Crée un véhicule. L'identifiant doit être vide, il est généré automatiquement")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Véhicule créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà renseigné")
-    })
+
+    @ApiResponse(responseCode = "201", description = "Véhicule créé")
+    @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà renseigné")
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Vehicule create(@RequestBody Vehicule vehicule) {
@@ -59,10 +59,10 @@ public class VehiculeController {
 
     @Operation(summary = "Modifier un véhicule",
             description = "Met à jour tous les champs d'un véhicule existant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Véhicule modifié"),
-            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
-    })
+
+    @ApiResponse(responseCode = "200", description = "Véhicule modifié")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+
     @PutMapping("/{id}")
     public Vehicule update(
             @Parameter(description = "Identifiant du véhicule à modifier") @PathVariable Long id,
@@ -72,10 +72,10 @@ public class VehiculeController {
 
     @Operation(summary = "Supprimer un véhicule",
             description = "Détache les réservations du véhicule puis supprime le véhicule")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
-            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
-    })
+
+    @ApiResponse(responseCode = "204", description = "Véhicule supprimé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(

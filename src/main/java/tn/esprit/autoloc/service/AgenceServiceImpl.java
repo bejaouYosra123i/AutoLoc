@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
@@ -14,7 +13,6 @@ import tn.esprit.autoloc.io.RapportType;
 import tn.esprit.autoloc.io.RapportWriter;
 import tn.esprit.autoloc.io.RapportWriterFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Primary

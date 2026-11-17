@@ -1,7 +1,6 @@
 package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
@@ -15,7 +14,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 public class BasicAgenceServiceImpl implements IAgenceService {
-    final private IAgenceRepository repository;
+     private IAgenceRepository repository;
     @Override
     public boolean check(Agence agence, boolean isNew) {
 
