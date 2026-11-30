@@ -1,7 +1,6 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
 import java.util.List;
@@ -61,5 +60,4 @@ public abstract class GenericServiceImpl<T, I> implements IGenericService<T, I> 
         repository.deleteById(id);
     }
 
-    public abstract Vehicule desaffecte(Long id, Long idAgence);
 }

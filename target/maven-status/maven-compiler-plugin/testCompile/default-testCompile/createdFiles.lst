@@ -2,6 +2,7 @@ tn\esprit\autoloc\service\MaintenanceServiceImplTest.class
 tn\esprit\autoloc\AgenceRepositoryMock.class
 tn\esprit\autoloc\service\ClientServiceImplTest.class
 tn\esprit\autoloc\AgenceTests.class
+tn\esprit\autoloc\web\ControllerValidationTest.class
 tn\esprit\autoloc\service\ReservationServiceImplTest.class
 tn\esprit\autoloc\service\BasicAgenceServiceImplTest.class
 tn\esprit\autoloc\AutolocApiApplicationTests.class

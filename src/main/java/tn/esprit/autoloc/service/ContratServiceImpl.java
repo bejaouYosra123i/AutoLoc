@@ -30,11 +30,6 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implem
     }
 
     @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-    }
-
-    @Override
     public boolean check(Contrat contrat, boolean isNew) {
         return contrat.getDateSignature() != null
                 && contrat.getMontantTotal() != null;

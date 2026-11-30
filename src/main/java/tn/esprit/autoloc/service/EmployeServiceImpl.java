@@ -32,11 +32,6 @@ public class EmployeServiceImpl extends GenericServiceImpl<Employe, Long> implem
     }
 
     @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-    }
-
-    @Override
     public boolean check(Employe employe, boolean isNew) {
         return Utils.isNotEmpty(employe.getNom())
                 && Utils.isNotEmpty(employe.getPrenom())

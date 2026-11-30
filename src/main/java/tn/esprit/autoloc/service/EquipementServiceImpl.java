@@ -29,12 +29,6 @@ public class EquipementServiceImpl extends GenericServiceImpl<Equipement, Long> 
     }
 
     @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-
-    }
-
-    @Override
     public boolean check(Equipement equipement, boolean isNew) {
         return Utils.isNotEmpty(equipement.getLibelle());
     }

@@ -159,9 +159,4 @@ class ClientServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> clientService.deleteById(99L));
         verify(clientRepository, never()).deleteById(99L);
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(clientService.desaffecte(1L, 2L));
-    }
 }

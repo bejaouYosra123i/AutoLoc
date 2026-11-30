@@ -130,9 +130,4 @@ class EquipementServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> equipementService.deleteById(99L));
         verify(equipementRepository, never()).deleteById(99L);
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(equipementService.desaffecte(1L, 2L));
-    }
 }

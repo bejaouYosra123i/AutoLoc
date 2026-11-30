@@ -31,11 +31,6 @@ public class MaintenanceServiceImpl extends GenericServiceImpl<Maintenance, Long
     }
 
     @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-    }
-
-    @Override
     public boolean check(Maintenance maintenance, boolean isNew) {
         return maintenance.getDateDebut() != null
                 && maintenance.getVehicule() != null;

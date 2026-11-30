@@ -151,9 +151,4 @@ class MaintenanceServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> maintenanceService.deleteById(99L));
         verify(maintenanceRepository, never()).deleteById(99L);
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(maintenanceService.desaffecte(1L, 2L));
-    }
 }

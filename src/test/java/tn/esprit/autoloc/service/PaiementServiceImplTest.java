@@ -111,9 +111,4 @@ class PaiementServiceImplTest {
         validPaiement.setMontant(null);
         assertFalse(paiementService.check(validPaiement, true));
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(paiementService.desaffecte(1L, 2L));
-    }
 }

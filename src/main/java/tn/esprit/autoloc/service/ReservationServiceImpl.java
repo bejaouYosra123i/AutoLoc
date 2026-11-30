@@ -33,11 +33,6 @@ public class ReservationServiceImpl extends GenericServiceImpl<Reservation, Long
     }
 
     @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-    }
-
-    @Override
     public boolean check(Reservation reservation, boolean isNew) {
         return reservation.getDateDebut() != null
                 && reservation.getDateFin() != null

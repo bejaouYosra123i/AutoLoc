@@ -91,7 +91,13 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public Vehicule desaffecte(long id, long idAgence) {
-        return null;
+        var vehicule = findById(id);
+        var agence = agenceRepository.findById(idAgence).orElseThrow(()
+                -> new ResourceNotFoundException("Agence non trouvée avec l'id ", String.valueOf(idAgence)));
+
+        vehicule.setAgence(agence);
+
+        return repository.save(vehicule);
     }
 
     @Override
@@ -105,17 +111,6 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         vehicule.getEquipements().add(equipement);   // côté propriétaire
         repository.save(vehicule);
         return equipement;
-    }
-
-    @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        var vehicule =findById(id);
-        var agence =agenceRepository.findById(idAgence).orElseThrow(()
-                -> new ResourceNotFoundException("Agence non trouvée avec l'id ", idAgence.toString()));
-
-        vehicule.setAgence(agence);
-
-        return repository.save(vehicule);
     }
 }
 

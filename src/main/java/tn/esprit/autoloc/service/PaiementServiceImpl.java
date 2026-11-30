@@ -52,9 +52,4 @@ public class PaiementServiceImpl extends GenericServiceImpl<Paiement, Long> impl
     public void deleteById(Long id) {
         throw new UnsupportedOperationException("Paiement en lecture seule");
     }
-
-    @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-    }
 }

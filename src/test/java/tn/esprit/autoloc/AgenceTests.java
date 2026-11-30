@@ -76,14 +76,14 @@ public class AgenceTests {
         return crudRepository.save(agence);
     }
     @Test
-    public void basicAddAgence() {
+    void basicAddAgence() {
         Agence saved = addAgence(basicAgenceRepository);
         assertNotNull(saved);
         assertNotNull(saved.getIdAgence());
     }
 
     @Test
-    public void fullAddAgence() {
+    void fullAddAgence() {
         Agence saved = addAgence(fullAgenceRepository);
         assertNotNull(saved);
         assertNotNull(saved.getIdAgence());
@@ -106,19 +106,19 @@ public class AgenceTests {
 
     @Test
     @Transactional
-    public void basicLoadAgence() {
+    void basicLoadAgence() {
         assertNotNull(basicAgenceRepository);
         loadAgence(basicAgenceRepository, "basic");
     }
 
     @Test
     @Transactional
-    public void fullLoadAgence() {
+    void fullLoadAgence() {
         assertNotNull(fullAgenceRepository);
         loadAgence(fullAgenceRepository, "full");
     }
     @Test
-    public void loadSortedAgences() {
+    void loadSortedAgences() {
         StringBuilder sb = new StringBuilder();
 
         List<Agence> agences = fullAgenceRepository.findAll(Sort.by(Sort.Direction.DESC, "idAgence"));
@@ -130,7 +130,7 @@ public class AgenceTests {
         Assert.fail(sb.toString());
     }
     @Test
-    public void loadPagedAgences() {
+    void loadPagedAgences() {
         StringBuilder sb = new StringBuilder();
 
         Pageable pageable = PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "idAgence"));
@@ -151,7 +151,7 @@ public class AgenceTests {
         Assert.fail(sb.toString());
     }
     @Test
-    public void createAgence() {
+    void createAgence() {
         Agence agence = new Agence();
         agence.setNom("Agence Tunis");
         agence.setAdresse("Avenue Habib Bourguiba, Tunis");

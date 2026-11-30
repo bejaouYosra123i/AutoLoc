@@ -247,9 +247,4 @@ class AgenceServiceImplTest {
         verify(employeService, times(1)).create(emp2);
         verify(agenceRepository, atLeastOnce()).save(any(Agence.class));
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(agenceService.desaffecte(1L, 2L));
-    }
 }

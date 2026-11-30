@@ -160,9 +160,4 @@ class EmployeServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> employeService.deleteById(99L));
         verify(employeRepository, never()).deleteById(99L);
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(employeService.desaffecte(1L, 2L));
-    }
 }

@@ -223,12 +223,7 @@ class VehiculeServiceImplTest {
     }
 
     @Test
-    void desaffecte_PrimitiveTwoArgs_ShouldReturnNull() {
-        assertNull(vehiculeService.desaffecte(1L, 2L));
-    }
-
-    @Test
-    void desaffecte_ObjectTwoArgs_ShouldSetAgenceAndSave() {
+    void desaffecte_TwoArgs_ShouldSetAgenceAndSave() {
         validVehicule.setIdVehicule(1L);
         Agence newAgence = new Agence();
         newAgence.setIdAgence(2L);
@@ -238,7 +233,7 @@ class VehiculeServiceImplTest {
         when(agenceRepository.findById(2L)).thenReturn(Optional.of(newAgence));
         when(vehiculeRepository.save(any(Vehicule.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Vehicule result = vehiculeService.desaffecte(Long.valueOf(1L), Long.valueOf(2L));
+        Vehicule result = vehiculeService.desaffecte(1L, 2L);
 
         assertNotNull(result);
         assertEquals(newAgence, result.getAgence());

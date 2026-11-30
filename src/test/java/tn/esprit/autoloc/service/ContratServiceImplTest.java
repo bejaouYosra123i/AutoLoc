@@ -145,9 +145,4 @@ class ContratServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> contratService.deleteById(99L));
         verify(contratRepository, never()).deleteById(99L);
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(contratService.desaffecte(1L, 2L));
-    }
 }

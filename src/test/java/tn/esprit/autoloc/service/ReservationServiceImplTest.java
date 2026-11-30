@@ -159,9 +159,4 @@ class ReservationServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> reservationService.deleteById(99L));
         verify(reservationRepository, never()).deleteById(99L);
     }
-
-    @Test
-    void desaffecte_ShouldReturnNull() {
-        assertNull(reservationService.desaffecte(1L, 2L));
-    }
 }

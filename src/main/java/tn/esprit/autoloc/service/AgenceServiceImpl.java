@@ -51,11 +51,6 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
-    public Vehicule desaffecte(Long id, Long idAgence) {
-        return null;
-    }
-
-    @Override
     public boolean check(Agence agence, boolean isNew) {
         return Utils.isNotEmpty(agence.getNom())
                 && Utils.isNotEmpty(agence.getTelephone())
