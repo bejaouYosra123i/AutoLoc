@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.OffreStrategy;
@@ -12,6 +13,7 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -19,6 +21,10 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     private final Map<String, OffreStrategy> offres;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+
+
+    @Autowired
+    private IVehiculeRepository vehiculeRepository;
 
     public VehiculeServiceImpl(IVehiculeRepository repository,
                                Map<String, OffreStrategy> offres,
@@ -28,6 +34,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         this.offres = offres;
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
+        this.vehiculeRepository = vehiculeRepository;
     }
 
     @Override
@@ -112,6 +119,11 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         repository.save(vehicule);
         return equipement;
     }
+    @Override
+    public List<Vehicule> rechercherParTarifMin(double tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+    }
+
 }
 
 

@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: tn.esprit.autoloc.service.EmployeServiceImplTest
--------------------------------------------------------------------------------
-Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in tn.esprit.autoloc.service.EmployeServiceImplTest

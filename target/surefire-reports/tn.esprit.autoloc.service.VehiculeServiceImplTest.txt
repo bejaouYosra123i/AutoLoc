@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: tn.esprit.autoloc.service.VehiculeServiceImplTest
--------------------------------------------------------------------------------
-Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in tn.esprit.autoloc.service.VehiculeServiceImplTest

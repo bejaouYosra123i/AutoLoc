@@ -10,6 +10,8 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
 
+import static jdk.jfr.internal.Repository.getRepository;
+
 @Service
 
 @RequiredArgsConstructor
@@ -77,6 +79,16 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public Agence updateAvecEmployes(Long id, Agence agence) {
         return null;
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        return null;
+    }
+
+    @Override
+    public List<Agence> findByAdresseContainingIgnoreCase(String adresse) {
+        return List.of();
     }
 
 

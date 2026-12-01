@@ -12,7 +12,7 @@ import tn.esprit.autoloc.web.dto.ReservationDTO;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-30T23:38:09+0100",
+    date = "2026-12-01T15:05:53+0100",
     comments = "version: 1.6.3, compiler: javac, environment: Java 17.0.12 (Oracle Corporation)"
 )
 @Component

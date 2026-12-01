@@ -104,4 +104,13 @@ public class AgenceController {
         Agence agence = agenceMapper.toEntity(agenceDTO);
         return agenceMapper.toDto(agenceService.updateAvecEmployes(id, agence));
     }
+    @PostMapping("/findByNom")
+    public AgenceDTO createByNom( @RequestParam String nom) {
+
+        return agenceMapper.toDto(agenceService.findByNom(nom));
+    }
+    @GetMapping("/recherche-adresse")
+    public List<Agence> findByAdresseContainingIgnoreCase(@RequestParam String adresse) {
+        return agenceService.findByAdresseContainingIgnoreCase(adresse);
+    }
 }
