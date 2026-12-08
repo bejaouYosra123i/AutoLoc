@@ -3,14 +3,13 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
+import tn.esprit.autoloc.DTO.AgenceVehiculeCount;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
-
-import static jdk.jfr.internal.Repository.getRepository;
 
 @Service
 
@@ -91,5 +90,9 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return List.of();
     }
 
+    @Override
+    public List<AgenceVehiculeCount> getAgencesWithVehiculeCount() {
+        return List.of();
+    }
 
 }

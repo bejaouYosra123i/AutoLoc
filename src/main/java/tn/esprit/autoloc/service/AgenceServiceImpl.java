@@ -4,19 +4,19 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.DTO.AgenceVehiculeCount;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.exception.multiplesChoicesException;
+import tn.esprit.autoloc.exception.MultiplesChoicesException;
 import tn.esprit.autoloc.io.RapportType;
 import tn.esprit.autoloc.io.RapportWriter;
 import tn.esprit.autoloc.io.RapportWriterFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -115,7 +115,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         }
 
         if (list.size() > 1) {
-            throw new multiplesChoicesException(getEntityName(), "Nom", nom);
+            throw new MultiplesChoicesException(getEntityName(), "Nom", nom);
         }
 
         return list.get(0);
@@ -126,6 +126,9 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         return getRepository().findByAdresseContainingIgnoreCase(adresse);
     }
 
-
+    @Override
+    public List<AgenceVehiculeCount> getAgencesWithVehiculeCount() {
+        return getRepository().countVehiculesByAgence();
+    }
 
 }

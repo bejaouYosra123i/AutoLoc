@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tn.esprit.autoloc.DTO.AgenceVehiculeCount;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
@@ -246,5 +247,21 @@ class AgenceServiceImplTest {
         verify(employeService, times(1)).create(emp1);
         verify(employeService, times(1)).create(emp2);
         verify(agenceRepository, atLeastOnce()).save(any(Agence.class));
+    }
+
+    @Test
+    void getAgencesWithVehiculeCount_ShouldReturnAgenceVehiculeCounts() {
+        List<AgenceVehiculeCount> expected = List.of(
+                new AgenceVehiculeCount("Agence Tunis", 5L),
+                new AgenceVehiculeCount("Agence Sfax", 2L)
+        );
+        when(agenceRepository.countVehiculesByAgence()).thenReturn(expected);
+
+        List<AgenceVehiculeCount> result = agenceService.getAgencesWithVehiculeCount();
+
+        assertEquals(2, result.size());
+        assertEquals("Agence Tunis", result.get(0).agence());
+        assertEquals(5L, result.get(0).nbVehicules());
+        verify(agenceRepository, times(1)).countVehiculesByAgence();
     }
 }

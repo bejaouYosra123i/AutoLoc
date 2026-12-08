@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.AgenceVehiculeCount;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Vehicule;
@@ -110,7 +111,14 @@ public class AgenceController {
         return agenceMapper.toDto(agenceService.findByNom(nom));
     }
     @GetMapping("/recherche-adresse")
-    public List<Agence> findByAdresseContainingIgnoreCase(@RequestParam String adresse) {
-        return agenceService.findByAdresseContainingIgnoreCase(adresse);
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return agenceMapper.toDtoList(agenceService.findByAdresseContainingIgnoreCase(adresse));
+    }
+
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules",
+            description = "Retourne la liste des agences avec le nombre de véhicules associés")
+    @GetMapping("/vehicules-count")
+    public List<AgenceVehiculeCount> getAgencesWithVehiculeCount() {
+        return agenceService.getAgencesWithVehiculeCount();
     }
 }

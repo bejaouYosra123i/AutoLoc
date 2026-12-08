@@ -145,4 +145,18 @@ class ContratServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> contratService.deleteById(99L));
         verify(contratRepository, never()).deleteById(99L);
     }
+
+    @Test
+    void getContratsAnneeEnCours_ShouldReturnContratsSignedInCurrentYear() {
+        int annee = LocalDate.now(java.time.ZoneId.systemDefault()).getYear();
+        LocalDate debut = LocalDate.of(annee, 1, 1);
+        LocalDate fin = LocalDate.of(annee, 12, 31);
+        when(contratRepository.findByDateSignatureBetween(debut, fin)).thenReturn(List.of(validContrat));
+
+        List<Contrat> result = contratService.getContratsAnneeEnCours();
+
+        assertEquals(1, result.size());
+        assertEquals(validContrat, result.get(0));
+        verify(contratRepository, times(1)).findByDateSignatureBetween(debut, fin);
+    }
 }

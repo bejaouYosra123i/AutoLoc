@@ -87,4 +87,11 @@ public class ContratController {
 
         contratService.deleteById(id);
     }
+
+    @Operation(summary = "Lister les contrats de l'année en cours",
+            description = "Retourne les contrats dont la date de signature est dans l'année en cours")
+    @GetMapping("/annee-en-cours")
+    public List<ContratDTO> getContratsAnneeEnCours() {
+        return contratMapper.toDtoList(contratService.getContratsAnneeEnCours());
+    }
 }

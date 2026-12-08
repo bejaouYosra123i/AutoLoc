@@ -1,18 +1,23 @@
 package tn.esprit.autoloc.service;
 
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -23,8 +28,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     private final IEquipementRepository equipementRepository;
 
 
-    @Autowired
-    private IVehiculeRepository vehiculeRepository;
+    private final IVehiculeRepository vehiculeRepository;
 
     public VehiculeServiceImpl(IVehiculeRepository repository,
                                Map<String, OffreStrategy> offres,
@@ -34,7 +38,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         this.offres = offres;
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
-        this.vehiculeRepository = vehiculeRepository;
+        this.vehiculeRepository = repository;
     }
 
     @Override
@@ -124,6 +128,40 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
     }
 
+    @Override
+    public Vehicule getByImmatriculation(String immatriculation) {
+        return vehiculeRepository.findByImmatriculationJpql(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", "immatriculation", immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> rechercherParEffectifAgenceMin(int effectifMin) {
+        return vehiculeRepository.findByAgenceEffectifGreaterThanEqual(effectifMin);
+    }
+
+    @Override
+    public List<String> getAllMarques() {
+        return vehiculeRepository.findAllMarques();
+    }
+
+    @Override
+    public List<Vehicule> rechercherTarifSuperieurMoyenne() {
+        return vehiculeRepository.findVehiculesTarifSuperieurMoyenne();
+    }
+
+    @Override
+    public Vehicule ajouterVehiculeParDefaut() {
+        String dateSuffix = LocalDateTime.now(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("DEF-" + dateSuffix);
+        vehicule.setMarque("Renault");
+        vehicule.setModele("Clio");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(new BigDecimal("50.00"));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        return vehiculeRepository.save(vehicule);
+    }
 }
 
 

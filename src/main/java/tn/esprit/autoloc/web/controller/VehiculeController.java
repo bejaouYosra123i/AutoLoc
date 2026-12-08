@@ -117,4 +117,44 @@ public class VehiculeController {
     public List<Vehicule> rechercherParTarifMin(@RequestParam double tarif) {
         return vehiculeService.rechercherParTarifMin(tarif);
     }
+
+    @Operation(summary = "Rechercher un véhicule par immatriculation",
+            description = "Retourne le véhicule correspondant à l'immatriculation donnée")
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    @GetMapping("/immatriculation")
+    public VehiculeDTO getByImmatriculation(@RequestParam String immatriculation) {
+        return vehiculeMapper.toDto(vehiculeService.getByImmatriculation(immatriculation));
+    }
+
+    @Operation(summary = "Rechercher les véhicules par effectif minimal d'agence",
+            description = "Retourne les véhicules dont l'agence a un effectif supérieur ou égal au nombre donné")
+    @GetMapping("/agence-effectif-min")
+    public List<VehiculeDTO> rechercherParEffectifAgenceMin(@RequestParam int effectif) {
+        return vehiculeMapper.toDtoList(vehiculeService.rechercherParEffectifAgenceMin(effectif));
+    }
+
+    @Operation(summary = "Lister les marques de véhicules",
+            description = "Retourne la liste des marques distinctes des véhicules")
+    @GetMapping("/marques")
+    public List<String> getAllMarques() {
+        return vehiculeService.getAllMarques();
+    }
+
+    @Operation(summary = "Lister les véhicules au tarif supérieur à la moyenne",
+            description = "Retourne les véhicules dont le tarif journalier est supérieur à la moyenne, triés par tarif décroissant")
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<VehiculeDTO> rechercherTarifSuperieurMoyenne() {
+        return vehiculeMapper.toDtoList(vehiculeService.rechercherTarifSuperieurMoyenne());
+    }
+
+    @Operation(summary = "Ajouter un véhicule par défaut",
+            description = "Crée un véhicule avec des valeurs par défaut et la date en cours dans l'immatriculation")
+    @ApiResponse(responseCode = "201", description = "Véhicule par défaut créé")
+    @PostMapping("/par-defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO ajouterVehiculeParDefaut() {
+        return vehiculeMapper.toDto(vehiculeService.ajouterVehiculeParDefaut());
+    }
+
 }

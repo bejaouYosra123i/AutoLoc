@@ -269,4 +269,80 @@ class VehiculeServiceImplTest {
                 () -> vehiculeService.affecteEquipement(1L, 99L));
         verify(vehiculeRepository, never()).save(any());
     }
+
+    @Test
+    void getByImmatriculation_WhenFound_ShouldReturnVehicule() {
+        when(vehiculeRepository.findByImmatriculationJpql("123TU456")).thenReturn(Optional.of(validVehicule));
+
+        Vehicule result = vehiculeService.getByImmatriculation("123TU456");
+
+        assertNotNull(result);
+        assertEquals("123TU456", result.getImmatriculation());
+        verify(vehiculeRepository, times(1)).findByImmatriculationJpql("123TU456");
+    }
+
+    @Test
+    void getByImmatriculation_WhenNotFound_ShouldThrowResourceNotFoundException() {
+        when(vehiculeRepository.findByImmatriculationJpql("INCONNU")).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> vehiculeService.getByImmatriculation("INCONNU"));
+        verify(vehiculeRepository, times(1)).findByImmatriculationJpql("INCONNU");
+    }
+
+    @Test
+    void rechercherParEffectifAgenceMin_ShouldReturnMatchingVehicules() {
+        when(vehiculeRepository.findByAgenceEffectifGreaterThanEqual(10)).thenReturn(List.of(validVehicule));
+
+        List<Vehicule> result = vehiculeService.rechercherParEffectifAgenceMin(10);
+
+        assertEquals(1, result.size());
+        assertEquals(validVehicule, result.get(0));
+        verify(vehiculeRepository, times(1)).findByAgenceEffectifGreaterThanEqual(10);
+    }
+
+    @Test
+    void getAllMarques_ShouldReturnDistinctMarques() {
+        when(vehiculeRepository.findAllMarques()).thenReturn(List.of("Renault", "Peugeot"));
+
+        List<String> result = vehiculeService.getAllMarques();
+
+        assertEquals(List.of("Renault", "Peugeot"), result);
+        verify(vehiculeRepository, times(1)).findAllMarques();
+    }
+
+    @Test
+    void rechercherTarifSuperieurMoyenne_ShouldReturnVehiculesOrderedDesc() {
+        when(vehiculeRepository.findVehiculesTarifSuperieurMoyenne()).thenReturn(List.of(validVehicule));
+
+        List<Vehicule> result = vehiculeService.rechercherTarifSuperieurMoyenne();
+
+        assertEquals(1, result.size());
+        assertEquals(validVehicule, result.get(0));
+        verify(vehiculeRepository, times(1)).findVehiculesTarifSuperieurMoyenne();
+    }
+
+    @Test
+    void ajouterVehiculeParDefaut_ShouldCreateVehiculeWithCurrentDateInImmatriculation() {
+        when(vehiculeRepository.save(any(Vehicule.class))).thenAnswer(inv -> {
+            Vehicule v = inv.getArgument(0);
+            v.setIdVehicule(10L);
+            return v;
+        });
+
+        Vehicule result = vehiculeService.ajouterVehiculeParDefaut();
+        String expectedDate = java.time.LocalDate.now(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+
+        assertNotNull(result);
+        assertEquals(10L, result.getIdVehicule());
+        assertNotNull(result.getImmatriculation());
+        assertTrue(result.getImmatriculation().startsWith("DEF-" + expectedDate));
+        assertEquals("Renault", result.getMarque());
+        assertEquals("Clio", result.getModele());
+        assertEquals(CategorieVehicule.CITADINE, result.getCategorie());
+        assertEquals(new BigDecimal("50.00"), result.getTarifJournalier());
+        assertEquals(StatutVehicule.DISPONIBLE, result.getStatut());
+        verify(vehiculeRepository, times(1)).save(any(Vehicule.class));
+    }
 }

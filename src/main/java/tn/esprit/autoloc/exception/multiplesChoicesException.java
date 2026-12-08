@@ -1,11 +1,9 @@
 package tn.esprit.autoloc.exception;
 
-public class multiplesChoicesException extends RuntimeException {
+public class MultiplesChoicesException extends RuntimeException {
 
-
-    public multiplesChoicesException(String ressource, String field , String value ) {
-        super(ressource + " trouvé plusieurs fois  avec  " + field + " '" + value + "'" );
+    public MultiplesChoicesException(String ressource, String field, String value) {
+        super(ressource + " trouvé plusieurs fois  avec  " + field + " '" + value + "'");
     }
-
 
 }
