@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ContratController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">ContratController.java</span></div><h1>ContratController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Paiement;
+import tn.esprit.autoloc.repository.IPaiementRepository;
+import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import tn.esprit.autoloc.web.mapper.ContratMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Contrats&quot;, description = &quot;Gestion des contrats de location&quot;)
+@RestController
+@RequestMapping(&quot;/contrats&quot;)
+@RequiredArgsConstructor
+public class ContratController {
+
+    private final IContratService contratService;
+    private final IPaiementRepository paiementRepository;
+    private final ContratMapper contratMapper;
+
+    @Operation(summary = &quot;Lister les contrats&quot;,
+            description = &quot;Retourne la liste complète des contrats de location&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;ContratDTO&gt; findAll() {
+<span class="nc" id="L35">        return contratMapper.toDtoList(contratService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter un contrat&quot;,
+            description = &quot;Retourne un contrat à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Contrat trouvé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Contrat introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public ContratDTO findById(
+            @Parameter(description = &quot;Identifiant du contrat&quot;) @PathVariable Long id) {
+<span class="nc" id="L45">        return contratMapper.toDto(contratService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter un contrat&quot;,
+            description = &quot;Crée un contrat. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Contrat créé&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ContratDTO create(@Valid @RequestBody ContratDTO contratDTO) {
+<span class="nc" id="L55">        Contrat contrat = contratMapper.toEntity(contratDTO);</span>
+<span class="nc" id="L56">        return contratMapper.toDto(contratService.create(contrat));</span>
+    }
+
+    @Operation(summary = &quot;Modifier un contrat&quot;,
+            description = &quot;Met à jour tous les champs d'un contrat existant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Contrat modifié&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Contrat introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public ContratDTO update(
+            @Parameter(description = &quot;Identifiant du contrat à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody ContratDTO contratDTO) {
+<span class="nc" id="L67">        Contrat contrat = contratMapper.toEntity(contratDTO);</span>
+<span class="nc" id="L68">        return contratMapper.toDto(contratService.update(id, contrat));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer un contrat&quot;,
+            description = &quot;Détache les paiements du contrat puis supprime le contrat&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Contrat supprimé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Contrat introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant du contrat à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L79">        Contrat contrat = contratService.findById(id);</span>
+
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (contrat.getPaiements() != null) {</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            for (Paiement p : contrat.getPaiements()) {</span>
+<span class="nc" id="L83">                p.setContrat(null);</span>
+<span class="nc" id="L84">                paiementRepository.save(p);</span>
+<span class="nc" id="L85">            }</span>
+        }
+
+<span class="nc" id="L88">        contratService.deleteById(id);</span>
+<span class="nc" id="L89">    }</span>
+
+    @Operation(summary = &quot;Lister les contrats de l'année en cours&quot;,
+            description = &quot;Retourne les contrats dont la date de signature est dans l'année en cours&quot;)
+    @GetMapping(&quot;/annee-en-cours&quot;)
+    public List&lt;ContratDTO&gt; getContratsAnneeEnCours() {
+<span class="nc" id="L95">        return contratMapper.toDtoList(contratService.getContratsAnneeEnCours());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

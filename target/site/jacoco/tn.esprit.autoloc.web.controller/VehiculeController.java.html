@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VehiculeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">VehiculeController.java</span></div><h1>VehiculeController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.EquipementDTO;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.web.mapper.EquipementMapper;
+import tn.esprit.autoloc.web.mapper.VehiculeMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Véhicules&quot;, description = &quot;Gestion des véhicules de la flotte&quot;)
+@RestController
+@RequestMapping(&quot;/vehicules&quot;)
+@RequiredArgsConstructor
+public class VehiculeController {
+
+    private final IVehiculeService vehiculeService;
+    private final IAgenceService agenceService;
+    private final IReservationRepository reservationRepository;
+    private final VehiculeMapper vehiculeMapper;
+    private final EquipementMapper equipementMapper;
+
+    @Operation(summary = &quot;Lister les véhicules&quot;,
+            description = &quot;Retourne la liste complète des véhicules&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;VehiculeDTO&gt; findAll() {
+<span class="nc" id="L40">        return vehiculeMapper.toDtoList(vehiculeService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter un véhicule&quot;,
+            description = &quot;Retourne un véhicule à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Véhicule trouvé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Véhicule introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public VehiculeDTO findById(
+            @Parameter(description = &quot;Identifiant du véhicule&quot;) @PathVariable Long id) {
+<span class="nc" id="L50">        return vehiculeMapper.toDto(vehiculeService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter un véhicule&quot;,
+            description = &quot;Crée un véhicule. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Véhicule créé&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO create(@Valid @RequestBody VehiculeDTO vehiculeDTO) {
+<span class="fc" id="L60">        Vehicule vehicule = vehiculeMapper.toEntity(vehiculeDTO);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (vehiculeDTO.getAgenceId() != null) {</span>
+<span class="nc" id="L62">            vehicule.setAgence(agenceService.findById(vehiculeDTO.getAgenceId()));</span>
+        }
+<span class="fc" id="L64">        return vehiculeMapper.toDto(vehiculeService.create(vehicule));</span>
+    }
+
+    @Operation(summary = &quot;Modifier un véhicule&quot;,
+            description = &quot;Met à jour tous les champs d'un véhicule existant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Véhicule modifié&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Véhicule introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public VehiculeDTO update(
+            @Parameter(description = &quot;Identifiant du véhicule à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody VehiculeDTO vehiculeDTO) {
+<span class="nc" id="L75">        Vehicule vehicule = vehiculeMapper.toEntity(vehiculeDTO);</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (vehiculeDTO.getAgenceId() != null) {</span>
+<span class="nc" id="L77">            vehicule.setAgence(agenceService.findById(vehiculeDTO.getAgenceId()));</span>
+        }
+<span class="nc" id="L79">        return vehiculeMapper.toDto(vehiculeService.update(id, vehicule));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer un véhicule&quot;,
+            description = &quot;Détache les réservations du véhicule puis supprime le véhicule&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Véhicule supprimé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Véhicule introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant du véhicule à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L90">        Vehicule vehicule = vehiculeService.findById(id);</span>
+
+<span class="nc bnc" id="L92" title="All 2 branches missed.">        if (vehicule.getReservations() != null) {</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">            for (Reservation r : vehicule.getReservations()) {</span>
+<span class="nc" id="L94">                r.setVehicule(null);</span>
+<span class="nc" id="L95">                reservationRepository.save(r);</span>
+<span class="nc" id="L96">            }</span>
+        }
+
+<span class="nc" id="L99">        vehiculeService.deleteById(id);</span>
+<span class="nc" id="L100">    }</span>
+
+    @PutMapping(&quot;/desaffecte/{id}&quot;)
+    public VehiculeDTO desaffecte(@PathVariable Long id) {
+<span class="nc" id="L104">        return vehiculeMapper.toDto(vehiculeService.desaffecte(id));</span>
+    }
+
+    @PutMapping(&quot;/affecte/{id}/{idAgence}&quot;)
+    public VehiculeDTO affecte(@PathVariable Long id, @PathVariable Long idAgence) {
+<span class="nc" id="L109">        return vehiculeMapper.toDto(vehiculeService.desaffecte(id, idAgence));</span>
+    }
+
+    @PutMapping(&quot;/affecte-equipement/{id}/{idEquipement}&quot;)
+    public EquipementDTO affecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
+<span class="nc" id="L114">        return equipementMapper.toDto(vehiculeService.affecteEquipement(id, idEquipement));</span>
+    }
+    @GetMapping(&quot;/tarif-min&quot;)
+    public List&lt;Vehicule&gt; rechercherParTarifMin(@RequestParam double tarif) {
+<span class="nc" id="L118">        return vehiculeService.rechercherParTarifMin(tarif);</span>
+    }
+
+    @Operation(summary = &quot;Rechercher un véhicule par immatriculation&quot;,
+            description = &quot;Retourne le véhicule correspondant à l'immatriculation donnée&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Véhicule trouvé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Véhicule introuvable&quot;)
+    @GetMapping(&quot;/immatriculation&quot;)
+    public VehiculeDTO getByImmatriculation(@RequestParam String immatriculation) {
+<span class="nc" id="L127">        return vehiculeMapper.toDto(vehiculeService.getByImmatriculation(immatriculation));</span>
+    }
+
+    @Operation(summary = &quot;Rechercher les véhicules par effectif minimal d'agence&quot;,
+            description = &quot;Retourne les véhicules dont l'agence a un effectif supérieur ou égal au nombre donné&quot;)
+    @GetMapping(&quot;/agence-effectif-min&quot;)
+    public List&lt;VehiculeDTO&gt; rechercherParEffectifAgenceMin(@RequestParam int effectif) {
+<span class="nc" id="L134">        return vehiculeMapper.toDtoList(vehiculeService.rechercherParEffectifAgenceMin(effectif));</span>
+    }
+
+    @Operation(summary = &quot;Lister les marques de véhicules&quot;,
+            description = &quot;Retourne la liste des marques distinctes des véhicules&quot;)
+    @GetMapping(&quot;/marques&quot;)
+    public List&lt;String&gt; getAllMarques() {
+<span class="nc" id="L141">        return vehiculeService.getAllMarques();</span>
+    }
+
+    @Operation(summary = &quot;Lister les véhicules au tarif supérieur à la moyenne&quot;,
+            description = &quot;Retourne les véhicules dont le tarif journalier est supérieur à la moyenne, triés par tarif décroissant&quot;)
+    @GetMapping(&quot;/tarif-superieur-moyenne&quot;)
+    public List&lt;VehiculeDTO&gt; rechercherTarifSuperieurMoyenne() {
+<span class="nc" id="L148">        return vehiculeMapper.toDtoList(vehiculeService.rechercherTarifSuperieurMoyenne());</span>
+    }
+
+    @Operation(summary = &quot;Ajouter un véhicule par défaut&quot;,
+            description = &quot;Crée un véhicule avec des valeurs par défaut et la date en cours dans l'immatriculation&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Véhicule par défaut créé&quot;)
+    @PostMapping(&quot;/par-defaut&quot;)
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO ajouterVehiculeParDefaut() {
+<span class="nc" id="L157">        return vehiculeMapper.toDto(vehiculeService.ajouterVehiculeParDefaut());</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

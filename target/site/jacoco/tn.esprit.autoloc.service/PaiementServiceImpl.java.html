@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaiementServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.service</a> &gt; <span class="el_source">PaiementServiceImpl.java</span></div><h1>PaiementServiceImpl.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.domain.Paiement;
+import tn.esprit.autoloc.repository.IPaiementRepository;
+
+@Service
+public class PaiementServiceImpl extends GenericServiceImpl&lt;Paiement, Long&gt; implements IPaiementService {
+
+    public PaiementServiceImpl(IPaiementRepository repository) {
+<span class="fc" id="L11">        super(repository);</span>
+<span class="fc" id="L12">    }</span>
+
+    @Override
+    protected String getEntityName() {
+<span class="fc" id="L16">        return &quot;Paiement&quot;;</span>
+    }
+
+    @Override
+    protected Long getId(Paiement paiement) {
+<span class="nc" id="L21">        return paiement.getIdPaiement();</span>
+    }
+
+    @Override
+    protected void setFields(Paiement source, Paiement target) {
+<span class="nc" id="L26">        target.setMontant(source.getMontant());</span>
+<span class="nc" id="L27">        target.setDatePaiement(source.getDatePaiement());</span>
+<span class="nc" id="L28">        target.setModePaiement(source.getModePaiement());</span>
+<span class="nc" id="L29">        target.setContrat(source.getContrat());</span>
+<span class="nc" id="L30">    }</span>
+
+    @Override
+    public boolean check(Paiement paiement, boolean isNew) {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        return paiement.getMontant() != null</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">                &amp;&amp; paiement.getDatePaiement() != null</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">                &amp;&amp; paiement.getModePaiement() != null</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">                &amp;&amp; paiement.getContrat() != null;</span>
+    }
+
+    @Override
+    public Paiement create(Paiement entity) {
+<span class="fc" id="L42">        throw new UnsupportedOperationException(&quot;Paiement en lecture seule&quot;);</span>
+    }
+
+    @Override
+    public Paiement update(Long id, Paiement entity) {
+<span class="fc" id="L47">        throw new UnsupportedOperationException(&quot;Paiement en lecture seule&quot;);</span>
+    }
+
+    @Override
+    public void deleteById(Long id) {
+<span class="fc" id="L52">        throw new UnsupportedOperationException(&quot;Paiement en lecture seule&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -12,13 +12,17 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.io.RapportType;
+import tn.esprit.autoloc.io.AgenceLoggerReporter;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,7 +48,6 @@ class AgenceServiceImplTest {
         agenceService = new AgenceServiceImpl(
                 agenceRepository,
                 vehiculeService,
-                RapportType.TEXTE,
                 employeService
         );
 
@@ -211,7 +214,6 @@ class AgenceServiceImplTest {
         String rapport = agenceService.simuler(validAgence, 5, VehiculeOffre.STANDARD);
 
         assertNotNull(rapport);
-        assertTrue(rapport.contains("id : 1"));
         assertTrue(rapport.contains("total : 550.0"));
     }
 
@@ -263,5 +265,44 @@ class AgenceServiceImplTest {
         assertEquals("Agence Tunis", result.get(0).agence());
         assertEquals(5L, result.get(0).nbVehicules());
         verify(agenceRepository, times(1)).countVehiculesByAgence();
+    }
+
+    @Test
+    void checkEffectif_ShouldReportIncoherencesAndSkipConsistentAgences() {
+        List<AgenceVehiculeCount> agences = List.of(
+                new AgenceVehiculeCount("Agence Tunis", 3, 2L),
+                new AgenceVehiculeCount("Agence Sfax", 4, 4L)
+        );
+        when(agenceRepository.findAgencesWithEmployeCount()).thenReturn(agences);
+
+        Logger logger = Logger.getLogger(AgenceLoggerReporter.class.getName());
+        List<String> loggedMessages = new ArrayList<>();
+        Handler testHandler = new Handler() {
+            @Override
+            public void publish(LogRecord logRecord) {
+                loggedMessages.add(logRecord.getMessage());
+            }
+
+            @Override
+            public void flush() {
+                // No buffering used; nothing to flush
+            }
+
+            @Override
+            public void close() {
+                // No resources to release
+            }
+        };
+        logger.addHandler(testHandler);
+        try {
+            agenceService.checkEffectif();
+        } finally {
+            logger.removeHandler(testHandler);
+        }
+
+        verify(agenceRepository, times(1)).findAgencesWithEmployeCount();
+        assertTrue(loggedMessages.stream().anyMatch(m -> m.contains("verification de l'effectif")));
+        assertTrue(loggedMessages.stream().anyMatch(m -> m.contains("Agence Tunis") && m.contains("effectif=3") && m.contains("nbEmployes=2")));
+        assertFalse(loggedMessages.stream().anyMatch(m -> m.contains("Agence Sfax")));
     }
 }

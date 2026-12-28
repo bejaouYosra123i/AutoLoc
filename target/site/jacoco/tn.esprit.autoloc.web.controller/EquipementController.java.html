@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EquipementController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">EquipementController.java</span></div><h1>EquipementController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDTO;
+import tn.esprit.autoloc.web.mapper.EquipementMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Équipements&quot;, description = &quot;Gestion des équipements&quot;)
+@RestController
+@RequestMapping(&quot;/equipements&quot;)
+@RequiredArgsConstructor
+public class EquipementController {
+
+    private final IEquipementService equipementService;
+    private final EquipementMapper equipementMapper;
+
+    @Operation(summary = &quot;Lister les équipements&quot;,
+            description = &quot;Retourne la liste complète des équipements&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;EquipementDTO&gt; findAll() {
+<span class="nc" id="L32">        return equipementMapper.toDtoList(equipementService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter un équipement&quot;,
+            description = &quot;Retourne un équipement à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Équipement trouvé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Équipement introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public EquipementDTO findById(
+            @Parameter(description = &quot;Identifiant de l'équipement&quot;) @PathVariable Long id) {
+<span class="nc" id="L42">        return equipementMapper.toDto(equipementService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter un équipement&quot;,
+            description = &quot;Crée un équipement. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Équipement créé&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public EquipementDTO create(@Valid @RequestBody EquipementDTO equipementDTO) {
+<span class="nc" id="L52">        Equipement equipement = equipementMapper.toEntity(equipementDTO);</span>
+<span class="nc" id="L53">        return equipementMapper.toDto(equipementService.create(equipement));</span>
+    }
+
+    @Operation(summary = &quot;Modifier un équipement&quot;,
+            description = &quot;Met à jour tous les champs d'un équipement existant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Équipement modifié&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Équipement introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public EquipementDTO update(
+            @Parameter(description = &quot;Identifiant de l'équipement à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody EquipementDTO equipementDTO) {
+<span class="nc" id="L64">        Equipement equipement = equipementMapper.toEntity(equipementDTO);</span>
+<span class="nc" id="L65">        return equipementMapper.toDto(equipementService.update(id, equipement));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer un équipement&quot;,
+            description = &quot;Supprime un équipement à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Équipement supprimé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Équipement introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant de l'équipement à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L76">        equipementService.deleteById(id);</span>
+<span class="nc" id="L77">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

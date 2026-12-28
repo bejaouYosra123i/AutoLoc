@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BasicAgenceServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.service</a> &gt; <span class="el_source">BasicAgenceServiceImpl.java</span></div><h1>BasicAgenceServiceImpl.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.Utils;
+import tn.esprit.autoloc.DTO.AgenceVehiculeCount;
+import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+
+import java.util.List;
+
+@Service
+
+@RequiredArgsConstructor
+public class BasicAgenceServiceImpl implements IAgenceService {
+     private final IAgenceRepository repository;
+    @Override
+    public boolean check(Agence agence, boolean isNew) {
+
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        return Utils.isNotEmpty(agence.getNom()) &amp;&amp;</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">                Utils.isNotEmpty(agence.getTelephone());</span>
+    }
+
+    @Override
+    public Agence create(Agence agence) {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (agence.getIdAgence() != null) {</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;identifiant non null !!!!!!!!!&quot;);</span>
+        }
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (!check(agence, false)) {</span>
+<span class="fc" id="L32">            throw new IllegalArgumentException(&quot;Agence invalide&quot;);</span>
+        }
+<span class="fc" id="L34">        return repository.save(agence);</span>
+    }
+
+    @Override
+    public Agence findById(Long id) {
+
+<span class="fc" id="L40">        return repository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Agence&quot;, id.toString()));</span>
+    }
+
+    @Override
+    public List&lt;Agence&gt; findAll() {
+<span class="fc" id="L45">        return List.of();</span>
+    }
+
+    @Override
+    public Agence update(Long id, Agence agence) {
+<span class="fc" id="L50">        Agence existing = findById(id);</span>
+<span class="fc" id="L51">        check(agence, false);</span>
+
+<span class="fc" id="L53">        existing.setNom(agence.getNom());</span>
+<span class="fc" id="L54">        existing.setAdresse(agence.getAdresse());</span>
+<span class="fc" id="L55">        existing.setTelephone(agence.getTelephone());</span>
+
+<span class="fc" id="L57">        return repository.save(existing);</span>
+    }
+
+    @Override
+    public void deleteById(Long id) {
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (!repository.existsById(id)) {</span>
+<span class="fc" id="L63">            throw new ResourceNotFoundException(&quot;Agence&quot;, String.valueOf(id));</span>
+        }
+<span class="fc" id="L65">        repository.deleteById(id);</span>
+<span class="fc" id="L66">    }</span>
+
+    @Override
+    public boolean hasVehicules(Long id) {
+<span class="fc" id="L70">        return false;</span>
+    }
+
+    @Override
+    public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
+<span class="fc" id="L75">        return &quot;&quot;;</span>
+    }
+
+    @Override
+    public Agence updateAvecEmployes(Long id, Agence agence) {
+<span class="fc" id="L80">        return null;</span>
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+<span class="nc" id="L85">        return null;</span>
+    }
+
+    @Override
+    public List&lt;Agence&gt; findByAdresseContainingIgnoreCase(String adresse) {
+<span class="nc" id="L90">        return List.of();</span>
+    }
+
+    @Override
+    public List&lt;AgenceVehiculeCount&gt; getAgencesWithVehiculeCount() {
+<span class="nc" id="L95">        return List.of();</span>
+    }
+
+    @Override
+    public void checkEffectif() {
+        // Implémentation basique : aucune vérification effectuée
+<span class="nc" id="L101">    }</span>
+
+}
+
+
+
+
+
+
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

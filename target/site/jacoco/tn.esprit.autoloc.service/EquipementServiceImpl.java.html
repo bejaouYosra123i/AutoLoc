@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EquipementServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.service</a> &gt; <span class="el_source">EquipementServiceImpl.java</span></div><h1>EquipementServiceImpl.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.Utils;
+import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.repository.IEquipementRepository;
+
+@Service
+public class EquipementServiceImpl extends GenericServiceImpl&lt;Equipement, Long&gt; implements IEquipementService {
+
+    public EquipementServiceImpl(IEquipementRepository repository) {
+<span class="fc" id="L12">        super(repository);</span>
+<span class="fc" id="L13">    }</span>
+
+    @Override
+    protected String getEntityName() {
+<span class="fc" id="L17">        return &quot;Equipement&quot;;</span>
+    }
+
+    @Override
+    protected Long getId(Equipement equipement) {
+<span class="fc" id="L22">        return equipement.getIdEquipement();</span>
+    }
+
+    @Override
+    protected void setFields(Equipement source, Equipement target) {
+<span class="fc" id="L27">        target.setLibelle(source.getLibelle());</span>
+<span class="fc" id="L28">    }</span>
+
+    @Override
+    public boolean check(Equipement equipement, boolean isNew) {
+<span class="fc" id="L32">        return Utils.isNotEmpty(equipement.getLibelle());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

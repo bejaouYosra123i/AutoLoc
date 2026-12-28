@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Agence.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.domain</a> &gt; <span class="el_source">Agence.java</span></div><h1>Agence.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.domain;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = &quot;agence&quot;)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+
+public class Agence {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long idAgence;
+    private int effectif;
+
+    @Column(nullable = false, length = 100)
+    private String nom;
+
+    @Column(nullable = false, length = 50)
+    private String ville;
+
+    @Column(nullable = false, length = 150)
+    private String adresse;
+
+    @Column(nullable = false, length = 20)
+    private String telephone;
+    @OneToMany(mappedBy = &quot;agence&quot;, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JsonIgnoreProperties(&quot;agence&quot;)
+    private Set&lt;Vehicule&gt; vehicules;
+    @OneToMany(mappedBy = &quot;agence&quot;)
+    @JsonIgnoreProperties(&quot;agence&quot;)
+
+    private Set&lt;Employe&gt; employes = new HashSet&lt;&gt;();
+
+
+    public void addEmploye(Employe employe) {
+<span class="fc" id="L46">        employes.add(employe);</span>
+<span class="fc" id="L47">        employe.setAgence(this);</span>
+<span class="fc" id="L48">    }</span>
+
+    public void removeEmploye(Employe employe) {
+<span class="nc" id="L51">        employes.remove(employe);</span>
+<span class="nc" id="L52">        employe.setAgence(null);</span>
+<span class="nc" id="L53">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

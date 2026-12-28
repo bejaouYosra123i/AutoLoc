@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReservationController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">ReservationController.java</span></div><h1>ReservationController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.ReservationDTO;
+import tn.esprit.autoloc.web.mapper.ReservationMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Réservations&quot;, description = &quot;Gestion des réservations de véhicules&quot;)
+@RestController
+@RequestMapping(&quot;/reservations&quot;)
+@RequiredArgsConstructor
+public class ReservationController {
+
+    private final IReservationService reservationService;
+    private final IVehiculeService vehiculeService;
+    private final IClientService clientService;
+    private final IContratService contratService;
+    private final ReservationMapper reservationMapper;
+
+    @Operation(summary = &quot;Lister les réservations&quot;,
+            description = &quot;Retourne la liste complète des réservations&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;ReservationDTO&gt; findAll() {
+<span class="nc" id="L41">        return reservationMapper.toDtoList(reservationService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter une réservation&quot;,
+            description = &quot;Retourne une réservation à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Réservation trouvée&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Réservation introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public ReservationDTO findById(
+            @Parameter(description = &quot;Identifiant de la réservation&quot;) @PathVariable Long id) {
+<span class="nc" id="L51">        return reservationMapper.toDto(reservationService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter une réservation&quot;,
+            description = &quot;Crée une réservation. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Réservation créée&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationDTO create(@Valid @RequestBody ReservationDTO reservationDTO) {
+<span class="nc" id="L61">        Reservation reservation = reservationMapper.toEntity(reservationDTO);</span>
+
+<span class="nc" id="L63">        Vehicule vehicule = vehiculeService.findById(reservationDTO.getVehiculeId());</span>
+<span class="nc" id="L64">        reservation.setVehicule(vehicule);</span>
+
+<span class="nc" id="L66">        Client client = clientService.findById(reservationDTO.getClientId());</span>
+<span class="nc" id="L67">        reservation.setClient(client);</span>
+
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (reservationDTO.getContratId() != null) {</span>
+<span class="nc" id="L70">            Contrat contrat = contratService.findById(reservationDTO.getContratId());</span>
+<span class="nc" id="L71">            reservation.setContrat(contrat);</span>
+        }
+
+<span class="nc" id="L74">        return reservationMapper.toDto(reservationService.create(reservation));</span>
+    }
+
+    @Operation(summary = &quot;Modifier une réservation&quot;,
+            description = &quot;Met à jour tous les champs d'une réservation existante&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Réservation modifiée&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Réservation introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public ReservationDTO update(
+            @Parameter(description = &quot;Identifiant de la réservation à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody ReservationDTO reservationDTO) {
+<span class="nc" id="L85">        Reservation reservation = reservationMapper.toEntity(reservationDTO);</span>
+
+<span class="nc" id="L87">        Vehicule vehicule = vehiculeService.findById(reservationDTO.getVehiculeId());</span>
+<span class="nc" id="L88">        reservation.setVehicule(vehicule);</span>
+
+<span class="nc" id="L90">        Client client = clientService.findById(reservationDTO.getClientId());</span>
+<span class="nc" id="L91">        reservation.setClient(client);</span>
+
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        if (reservationDTO.getContratId() != null) {</span>
+<span class="nc" id="L94">            Contrat contrat = contratService.findById(reservationDTO.getContratId());</span>
+<span class="nc" id="L95">            reservation.setContrat(contrat);</span>
+        }
+
+<span class="nc" id="L98">        return reservationMapper.toDto(reservationService.update(id, reservation));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer une réservation&quot;,
+            description = &quot;Supprime une réservation à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Réservation supprimée&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Réservation introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant de la réservation à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L109">        reservationService.deleteById(id);</span>
+<span class="nc" id="L110">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

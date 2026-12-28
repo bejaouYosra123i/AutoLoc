@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmployeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">EmployeController.java</span></div><h1>EmployeController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.service.IEmployeService;
+import tn.esprit.autoloc.web.dto.EmployeDTO;
+import tn.esprit.autoloc.web.mapper.EmployeMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Employés&quot;, description = &quot;Gestion des employés&quot;)
+@RestController
+@RequestMapping(&quot;/employes&quot;)
+@RequiredArgsConstructor
+public class EmployeController {
+
+    private final IEmployeService employeService;
+    private final IAgenceService agenceService;
+    private final EmployeMapper employeMapper;
+
+    @Operation(summary = &quot;Lister les employés&quot;,
+            description = &quot;Retourne la liste complète des employés&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;EmployeDTO&gt; findAll() {
+<span class="nc" id="L34">        return employeMapper.toDtoList(employeService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter un employé&quot;,
+            description = &quot;Retourne un employé à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Employé trouvé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Employé introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public EmployeDTO findById(
+            @Parameter(description = &quot;Identifiant de l'employé&quot;) @PathVariable Long id) {
+<span class="nc" id="L44">        return employeMapper.toDto(employeService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter un employé&quot;,
+            description = &quot;Crée un employé. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Employé créé&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public EmployeDTO create(@Valid @RequestBody EmployeDTO employeDTO) {
+<span class="nc" id="L54">        Employe employe = employeMapper.toEntity(employeDTO);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (employeDTO.getAgenceId() != null) {</span>
+<span class="nc" id="L56">            employe.setAgence(agenceService.findById(employeDTO.getAgenceId()));</span>
+        }
+<span class="nc" id="L58">        return employeMapper.toDto(employeService.create(employe));</span>
+    }
+
+    @Operation(summary = &quot;Modifier un employé&quot;,
+            description = &quot;Met à jour tous les champs d'un employé existant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Employé modifié&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Employé introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public EmployeDTO update(
+            @Parameter(description = &quot;Identifiant de l'employé à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody EmployeDTO employeDTO) {
+<span class="nc" id="L69">        Employe employe = employeMapper.toEntity(employeDTO);</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (employeDTO.getAgenceId() != null) {</span>
+<span class="nc" id="L71">            employe.setAgence(agenceService.findById(employeDTO.getAgenceId()));</span>
+        }
+<span class="nc" id="L73">        return employeMapper.toDto(employeService.update(id, employe));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer un employé&quot;,
+            description = &quot;Supprime un employé à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Employé supprimé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Employé introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant de l'employé à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L84">        employeService.deleteById(id);</span>
+<span class="nc" id="L85">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClientController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">ClientController.java</span></div><h1>ClientController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDTO;
+import tn.esprit.autoloc.web.mapper.ClientMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Clients&quot;, description = &quot;Gestion des clients&quot;)
+@RestController
+@RequestMapping(&quot;/clients&quot;)
+@RequiredArgsConstructor
+public class ClientController {
+
+    private final IClientService clientService;
+    private final IReservationRepository reservationRepository;
+    private final ClientMapper clientMapper;
+
+    @Operation(summary = &quot;Lister les clients&quot;,
+            description = &quot;Retourne la liste complète des clients&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;ClientDTO&gt; findAll() {
+<span class="nc" id="L35">        return clientMapper.toDtoList(clientService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter un client&quot;,
+            description = &quot;Retourne un client à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Client trouvé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Client introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public ClientDTO findById(
+            @Parameter(description = &quot;Identifiant du client&quot;) @PathVariable Long id) {
+<span class="nc" id="L45">        return clientMapper.toDto(clientService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter un client&quot;,
+            description = &quot;Crée un client. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Client créé&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ClientDTO create(@Valid @RequestBody ClientDTO clientDTO) {
+<span class="nc" id="L55">        Client client = clientMapper.toEntity(clientDTO);</span>
+<span class="nc" id="L56">        return clientMapper.toDto(clientService.create(client));</span>
+    }
+
+    @Operation(summary = &quot;Modifier un client&quot;,
+            description = &quot;Met à jour tous les champs d'un client existant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Client modifié&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Client introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public ClientDTO update(
+            @Parameter(description = &quot;Identifiant du client à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody ClientDTO clientDTO) {
+<span class="nc" id="L67">        Client client = clientMapper.toEntity(clientDTO);</span>
+<span class="nc" id="L68">        return clientMapper.toDto(clientService.update(id, client));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer un client&quot;,
+            description = &quot;Détache les réservations du client puis supprime le client&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Client supprimé&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Client introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant du client à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L79">        Client client = clientService.findById(id);</span>
+
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (client.getReservations() != null) {</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            for (Reservation r : client.getReservations()) {</span>
+<span class="nc" id="L83">                r.setClient(null);</span>
+<span class="nc" id="L84">                reservationRepository.save(r);</span>
+<span class="nc" id="L85">            }</span>
+        }
+
+<span class="nc" id="L88">        clientService.deleteById(id);</span>
+<span class="nc" id="L89">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

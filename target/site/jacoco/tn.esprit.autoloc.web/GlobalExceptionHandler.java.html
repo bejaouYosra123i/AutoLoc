@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.exception.MultiplesChoicesException;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+<span class="fc" id="L20">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L22">    private static final ZoneId ZONE_ID = ZoneId.systemDefault();</span>
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleResourceNotFound(
+            ResourceNotFoundException ex,
+            HttpServletRequest request) {
+
+<span class="nc" id="L29">        ErrorResponse error = new ErrorResponse(</span>
+<span class="nc" id="L30">                LocalDateTime.now(ZONE_ID),</span>
+<span class="nc" id="L31">                HttpStatus.NOT_FOUND.value(),</span>
+                &quot;Not Found&quot;,
+<span class="nc" id="L33">                ex.getMessage(),</span>
+<span class="nc" id="L34">                request.getRequestURI()</span>
+        );
+
+<span class="nc" id="L37">        return new ResponseEntity&lt;&gt;(error, HttpStatus.NOT_FOUND);</span>
+    }
+    @ExceptionHandler(MultiplesChoicesException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleMultiplesChoicesException(
+            MultiplesChoicesException ex,
+            HttpServletRequest request) {
+
+<span class="nc" id="L44">        ErrorResponse error = new ErrorResponse(</span>
+<span class="nc" id="L45">                LocalDateTime.now(Clock.systemUTC()),</span>
+<span class="nc" id="L46">                HttpStatus.MULTIPLE_CHOICES.value(),</span>
+                &quot;Multiple Choices&quot;,
+<span class="nc" id="L48">                ex.getMessage(),</span>
+<span class="nc" id="L49">                request.getRequestURI()</span>
+        );
+
+<span class="nc" id="L52">        return new ResponseEntity&lt;&gt;(error, HttpStatus.MULTI_STATUS);</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleValidationExceptions(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+
+<span class="fc" id="L60">        Map&lt;String, String&gt; fieldErrors = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L61">        ex.getBindingResult().getFieldErrors().forEach(fieldError -&gt;</span>
+<span class="fc" id="L62">                fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage())</span>
+        );
+
+<span class="fc" id="L65">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L66">        body.put(&quot;timestamp&quot;, LocalDateTime.now(ZONE_ID));</span>
+<span class="fc" id="L67">        body.put(&quot;status&quot;, HttpStatus.BAD_REQUEST.value());</span>
+<span class="fc" id="L68">        body.put(&quot;error&quot;, &quot;Bad Request&quot;);</span>
+<span class="fc" id="L69">        body.put(&quot;message&quot;, &quot;Erreurs de validation des données&quot;);</span>
+<span class="fc" id="L70">        body.put(&quot;errors&quot;, fieldErrors);</span>
+<span class="fc" id="L71">        body.put(&quot;path&quot;, request.getRequestURI());</span>
+
+<span class="fc" id="L73">        return new ResponseEntity&lt;&gt;(body, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleBadRequest(
+            IllegalArgumentException ex,
+            HttpServletRequest request) {
+
+<span class="nc" id="L81">        ErrorResponse error = new ErrorResponse(</span>
+<span class="nc" id="L82">                LocalDateTime.now(ZONE_ID),</span>
+<span class="nc" id="L83">                HttpStatus.BAD_REQUEST.value(),</span>
+                &quot;Bad Request&quot;,
+<span class="nc" id="L85">                ex.getMessage(),</span>
+<span class="nc" id="L86">                request.getRequestURI()</span>
+        );
+
+<span class="nc" id="L89">        return new ResponseEntity&lt;&gt;(error, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleGeneralException(
+            Exception ex,
+            HttpServletRequest request) {
+
+<span class="nc" id="L97">        ErrorResponse error = new ErrorResponse(</span>
+<span class="nc" id="L98">                LocalDateTime.now(ZONE_ID),</span>
+<span class="nc" id="L99">                HttpStatus.INTERNAL_SERVER_ERROR.value(),</span>
+                &quot;Internal Server Error&quot;,
+                &quot;Une erreur interne est survenue.&quot;,
+<span class="nc" id="L102">                request.getRequestURI()</span>
+        );
+
+<span class="nc" id="L105">        return new ResponseEntity&lt;&gt;(error, HttpStatus.INTERNAL_SERVER_ERROR);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

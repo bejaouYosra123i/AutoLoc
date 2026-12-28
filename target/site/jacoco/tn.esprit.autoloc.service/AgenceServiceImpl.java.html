@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AgenceServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.service</a> &gt; <span class="el_source">AgenceServiceImpl.java</span></div><h1>AgenceServiceImpl.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.service;
+
+import org.springframework.context.annotation.Primary;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.DTO.AgenceVehiculeCount;
+import tn.esprit.autoloc.Utils;
+import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.exception.MultiplesChoicesException;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+
+import java.util.List;
+
+@Service
+@Primary
+public class AgenceServiceImpl extends GenericServiceImpl&lt;Agence, Long&gt;
+        implements IAgenceService, IAgenceSimulationService {
+
+    private final IVehiculeService vehiculeService;
+    private final IEmployeService employeService;
+
+    public AgenceServiceImpl(IAgenceRepository repository,
+                             IVehiculeService vehiculeService,
+                             IEmployeService employeService) {
+<span class="fc" id="L34">        super(repository);</span>
+<span class="fc" id="L35">        this.vehiculeService = vehiculeService;</span>
+<span class="fc" id="L36">        this.employeService = employeService;</span>
+<span class="fc" id="L37">    }</span>
+
+    private IAgenceRepository getRepository() {
+<span class="fc" id="L40">        return (IAgenceRepository) repository;</span>
+    }
+
+    @Override
+    protected String getEntityName() {
+<span class="fc" id="L45">        return &quot;Agence&quot;;</span>
+    }
+
+    @Override
+    protected Long getId(Agence agence) {
+<span class="fc" id="L50">        return agence.getIdAgence();</span>
+    }
+
+    @Override
+    protected void setFields(Agence source, Agence target) {
+<span class="fc" id="L55">        target.setNom(source.getNom());</span>
+<span class="fc" id="L56">        target.setAdresse(source.getAdresse());</span>
+<span class="fc" id="L57">        target.setTelephone(source.getTelephone());</span>
+<span class="fc" id="L58">        target.setVille(source.getVille());</span>
+<span class="fc" id="L59">    }</span>
+
+    @Override
+    public boolean check(Agence agence, boolean isNew) {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        return Utils.isNotEmpty(agence.getNom())</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                &amp;&amp; Utils.isNotEmpty(agence.getTelephone())</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                &amp;&amp; Utils.isNotEmpty(agence.getVille());</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasVehicules(Long id) {
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        return !findById(id).getVehicules().isEmpty();</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @ReportBehavior(type = ReportType.HYBRID)
+    public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
+<span class="fc" id="L78">        IAgenceReporter rapport = AgenceReporterFactory.createReport(this);</span>
+
+<span class="fc" id="L80">        rapport.putHeader(&quot;id : &quot; + agence.getIdAgence()</span>
+<span class="fc" id="L81">                + &quot; | nom : &quot; + agence.getNom()</span>
+<span class="fc" id="L82">                + &quot; | tel : &quot; + agence.getTelephone());</span>
+
+<span class="fc" id="L84">        double total = 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (Vehicule vehicule : agence.getVehicules()) {</span>
+<span class="fc" id="L86">            total += vehiculeService.calculTarif(vehicule, nbJours, offre);</span>
+<span class="fc" id="L87">        }</span>
+<span class="fc" id="L88">        rapport.putTarif(&quot; | total : &quot; + total);</span>
+
+<span class="fc" id="L90">        return rapport.getString();</span>
+    }
+
+    @Override
+    @Transactional
+    public Agence updateAvecEmployes(Long id, Agence agence) {
+        // 1. mettre à jour l'agence d'abord
+<span class="fc" id="L97">        Agence saved = update(id, agence);</span>
+
+        // 2. insérer les employés avec le service des employés
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (Employe employe : agence.getEmployes()) {</span>
+<span class="fc" id="L101">            saved.addEmploye(employe);          // relie les deux côtés</span>
+<span class="fc" id="L102">            employeService.create(employe);</span>
+<span class="fc" id="L103">        }</span>
+
+        // 3. effectif = taille de la liste reçue
+<span class="fc" id="L106">        saved.setEffectif(agence.getEmployes().size());</span>
+<span class="fc" id="L107">        return repository.save(saved);</span>
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+<span class="nc" id="L112">        var list = getRepository().findByNom(nom);</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (list.isEmpty()) {</span>
+<span class="nc" id="L114">            throw new ResourceNotFoundException(getEntityName(), &quot;Nom&quot;, nom);</span>
+        }
+
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (list.size() &gt; 1) {</span>
+<span class="nc" id="L118">            throw new MultiplesChoicesException(getEntityName(), &quot;Nom&quot;, nom);</span>
+        }
+
+<span class="nc" id="L121">        return list.get(0);</span>
+    }
+
+    @Override
+    public List&lt;Agence&gt; findByAdresseContainingIgnoreCase(String adresse) {
+<span class="nc" id="L126">        return getRepository().findByAdresseContainingIgnoreCase(adresse);</span>
+    }
+
+    @Override
+    public List&lt;AgenceVehiculeCount&gt; getAgencesWithVehiculeCount() {
+<span class="fc" id="L131">        return getRepository().countVehiculesByAgence();</span>
+    }
+
+    @Override
+    @ReportBehavior(type = ReportType.LOGGER)
+    @Scheduled(fixedRate = 15000)
+    public void checkEffectif() {
+<span class="fc" id="L138">        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);</span>
+<span class="fc" id="L139">        reporter.putHeader(&quot;La verification de l'effectif est en cours ... &quot;);</span>
+
+<span class="fc" id="L141">        List&lt;AgenceVehiculeCount&gt; agences = getRepository().findAgencesWithEmployeCount();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (AgenceVehiculeCount agence : agences) {</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            long nbEmployes = agence.nbEmployes() != null ? agence.nbEmployes() : 0L;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (agence.effectif() != nbEmployes) {</span>
+<span class="fc" id="L145">                reporter.putEffectif(&quot;Incohérence pour l'agence &quot; + agence.agence()</span>
+<span class="fc" id="L146">                        + &quot; : effectif=&quot; + agence.effectif()</span>
+                        + &quot;, nbEmployes=&quot; + nbEmployes);
+            }
+<span class="fc" id="L149">        }</span>
+<span class="fc" id="L150">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

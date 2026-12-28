@@ -95,4 +95,19 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return List.of();
     }
 
+    @Override
+    public void checkEffectif() {
+        // Implémentation basique : aucune vérification effectuée
+    }
+
 }
+
+
+
+
+
+
+
+
+
+

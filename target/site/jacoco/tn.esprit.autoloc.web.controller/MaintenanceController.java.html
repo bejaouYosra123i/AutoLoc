@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MaintenanceController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.web.controller</a> &gt; <span class="el_source">MaintenanceController.java</span></div><h1>MaintenanceController.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.service.IMaintenanceService;
+import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.MaintenanceDTO;
+import tn.esprit.autoloc.web.mapper.MaintenanceMapper;
+
+import java.util.List;
+
+@Tag(name = &quot;Maintenances&quot;, description = &quot;Gestion des maintenances de véhicules&quot;)
+@RestController
+@RequestMapping(&quot;/maintenances&quot;)
+@RequiredArgsConstructor
+public class MaintenanceController {
+
+    private final IMaintenanceService maintenanceService;
+    private final IVehiculeService vehiculeService;
+    private final MaintenanceMapper maintenanceMapper;
+
+    @Operation(summary = &quot;Lister les maintenances&quot;,
+            description = &quot;Retourne la liste complète des maintenances de véhicules&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Liste retournée&quot;)
+    @GetMapping
+    public List&lt;MaintenanceDTO&gt; findAll() {
+<span class="nc" id="L34">        return maintenanceMapper.toDtoList(maintenanceService.findAll());</span>
+    }
+
+    @Operation(summary = &quot;Consulter une maintenance&quot;,
+            description = &quot;Retourne une maintenance à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Maintenance trouvée&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Maintenance introuvable&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public MaintenanceDTO findById(
+            @Parameter(description = &quot;Identifiant de la maintenance&quot;) @PathVariable Long id) {
+<span class="nc" id="L44">        return maintenanceMapper.toDto(maintenanceService.findById(id));</span>
+    }
+
+    @Operation(summary = &quot;Ajouter une maintenance&quot;,
+            description = &quot;Crée une maintenance. L'identifiant doit être vide, il est généré automatiquement&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Maintenance créée&quot;)
+    @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Données invalides ou identifiant déjà renseigné&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MaintenanceDTO create(@Valid @RequestBody MaintenanceDTO maintenanceDTO) {
+<span class="nc" id="L54">        Maintenance maintenance = maintenanceMapper.toEntity(maintenanceDTO);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (maintenanceDTO.getVehiculeId() != null) {</span>
+<span class="nc" id="L56">            maintenance.setVehicule(vehiculeService.findById(maintenanceDTO.getVehiculeId()));</span>
+        }
+<span class="nc" id="L58">        return maintenanceMapper.toDto(maintenanceService.create(maintenance));</span>
+    }
+
+    @Operation(summary = &quot;Modifier une maintenance&quot;,
+            description = &quot;Met à jour tous les champs d'une maintenance existante&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Maintenance modifiée&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Maintenance introuvable&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public MaintenanceDTO update(
+            @Parameter(description = &quot;Identifiant de la maintenance à modifier&quot;) @PathVariable Long id,
+            @Valid @RequestBody MaintenanceDTO maintenanceDTO) {
+<span class="nc" id="L69">        Maintenance maintenance = maintenanceMapper.toEntity(maintenanceDTO);</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (maintenanceDTO.getVehiculeId() != null) {</span>
+<span class="nc" id="L71">            maintenance.setVehicule(vehiculeService.findById(maintenanceDTO.getVehiculeId()));</span>
+        }
+<span class="nc" id="L73">        return maintenanceMapper.toDto(maintenanceService.update(id, maintenance));</span>
+    }
+
+    @Operation(summary = &quot;Supprimer une maintenance&quot;,
+            description = &quot;Supprime une maintenance à partir de son identifiant&quot;)
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Maintenance supprimée&quot;)
+    @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Maintenance introuvable&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(
+            @Parameter(description = &quot;Identifiant de la maintenance à supprimer&quot;) @PathVariable Long id) {
+<span class="nc" id="L84">        maintenanceService.deleteById(id);</span>
+<span class="nc" id="L85">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

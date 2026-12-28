@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VehiculeServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autoloc-api</a> &gt; <a href="index.source.html" class="el_package">tn.esprit.autoloc.service</a> &gt; <span class="el_source">VehiculeServiceImpl.java</span></div><h1>VehiculeServiceImpl.java</h1><pre class="source lang-java linenums">package tn.esprit.autoloc.service;
+
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.Utils;
+import tn.esprit.autoloc.calcul.OffreStrategy;
+import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class VehiculeServiceImpl extends GenericServiceImpl&lt;Vehicule, Long&gt; implements IVehiculeService {
+    private final Map&lt;String, OffreStrategy&gt; offres;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+
+
+    private final IVehiculeRepository vehiculeRepository;
+
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               Map&lt;String, OffreStrategy&gt; offres,
+                               IAgenceRepository agenceRepository,
+                               IEquipementRepository equipementRepository) {
+<span class="fc" id="L37">        super(repository);</span>
+<span class="fc" id="L38">        this.offres = offres;</span>
+<span class="fc" id="L39">        this.agenceRepository = agenceRepository;</span>
+<span class="fc" id="L40">        this.equipementRepository = equipementRepository;</span>
+<span class="fc" id="L41">        this.vehiculeRepository = repository;</span>
+<span class="fc" id="L42">    }</span>
+
+    @Override
+    protected String getEntityName() {
+<span class="fc" id="L46">        return &quot;Vehicule&quot;;</span>
+    }
+
+    @Override
+    protected Long getId(Vehicule vehicule) {
+<span class="fc" id="L51">        return vehicule.getIdVehicule();</span>
+    }
+
+    @Override
+    protected void setFields(Vehicule source, Vehicule target) {
+<span class="fc" id="L56">        target.setImmatriculation(source.getImmatriculation());</span>
+<span class="fc" id="L57">        target.setMarque(source.getMarque());</span>
+<span class="fc" id="L58">        target.setModele(source.getModele());</span>
+<span class="fc" id="L59">        target.setCategorie(source.getCategorie());</span>
+<span class="fc" id="L60">        target.setTarifJournalier(source.getTarifJournalier());</span>
+<span class="fc" id="L61">        target.setStatut(source.getStatut());</span>
+<span class="fc" id="L62">        target.setAgence(source.getAgence());</span>
+<span class="fc" id="L63">    }</span>
+
+    @Override
+    public boolean check(Vehicule vehicule, boolean isNew) {
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        return Utils.isNotEmpty(vehicule.getImmatriculation())</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">                &amp;&amp; Utils.isNotEmpty(vehicule.getMarque())</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">                &amp;&amp; Utils.isNotEmpty(vehicule.getModele())</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                &amp;&amp; vehicule.getCategorie() != null</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                &amp;&amp; vehicule.getTarifJournalier() != null</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">                &amp;&amp; vehicule.getStatut() != null</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                &amp;&amp; vehicule.getAgence() != null;</span>
+    }
+    @Override
+    public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
+<span class="fc" id="L77">        OffreStrategy strategie = offres.get(offre.name());</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (strategie == null) {</span>
+<span class="fc" id="L79">            strategie = offres.get(toBeanName(offre));</span>
+        }
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (strategie == null) {</span>
+<span class="fc" id="L82">            throw new IllegalArgumentException(&quot;Offre non supportée : &quot; + offre);</span>
+        }
+<span class="fc" id="L84">        return strategie.calculer(vehicule.getTarifJournalier().doubleValue(), nbJours);</span>
+    }
+
+    private String toBeanName(VehiculeOffre offre) {
+<span class="pc bpc" id="L88" title="1 of 3 branches missed.">        return switch (offre) {</span>
+<span class="fc" id="L89">            case STANDARD -&gt; &quot;standard&quot;;</span>
+<span class="nc" id="L90">            case WEEKEND -&gt; &quot;weekend&quot;;</span>
+<span class="fc" id="L91">            case LONGUE_DUREE -&gt; &quot;longueDuree&quot;;</span>
+        };
+    }
+
+    @Override
+    public Vehicule desaffecte(long id) {
+<span class="fc" id="L97">        var vehicule =findById(id);</span>
+<span class="fc" id="L98">        vehicule.setAgence(null);</span>
+
+<span class="fc" id="L100">        return repository.save(vehicule);</span>
+    }
+
+    @Override
+    public Vehicule desaffecte(long id, long idAgence) {
+<span class="fc" id="L105">        var vehicule = findById(id);</span>
+<span class="fc" id="L106">        var agence = agenceRepository.findById(idAgence).orElseThrow(()</span>
+<span class="nc" id="L107">                -&gt; new ResourceNotFoundException(&quot;Agence non trouvée avec l'id &quot;, String.valueOf(idAgence)));</span>
+
+<span class="fc" id="L109">        vehicule.setAgence(agence);</span>
+
+<span class="fc" id="L111">        return repository.save(vehicule);</span>
+    }
+
+    @Override
+    @Transactional
+    public Equipement affecteEquipement(long idVehicule, long idEquipement) {
+<span class="fc" id="L117">        var vehicule = findById(idVehicule);</span>
+<span class="fc" id="L118">        var equipement = equipementRepository.findById(idEquipement)</span>
+<span class="fc" id="L119">                .orElseThrow(() -&gt; new ResourceNotFoundException(</span>
+<span class="fc" id="L120">                        &quot;Équipement&quot;, String.valueOf(idEquipement)));</span>
+
+<span class="fc" id="L122">        vehicule.getEquipements().add(equipement);   // côté propriétaire</span>
+<span class="fc" id="L123">        repository.save(vehicule);</span>
+<span class="fc" id="L124">        return equipement;</span>
+    }
+    @Override
+    public List&lt;Vehicule&gt; rechercherParTarifMin(double tarif) {
+<span class="nc" id="L128">        return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);</span>
+    }
+
+    @Override
+    public Vehicule getByImmatriculation(String immatriculation) {
+<span class="fc" id="L133">        return vehiculeRepository.findByImmatriculationJpql(immatriculation)</span>
+<span class="fc" id="L134">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Vehicule&quot;, &quot;immatriculation&quot;, immatriculation));</span>
+    }
+
+    @Override
+    public List&lt;Vehicule&gt; rechercherParEffectifAgenceMin(int effectifMin) {
+<span class="fc" id="L139">        return vehiculeRepository.findByAgenceEffectifGreaterThanEqual(effectifMin);</span>
+    }
+
+    @Override
+    public List&lt;String&gt; getAllMarques() {
+<span class="fc" id="L144">        return vehiculeRepository.findAllMarques();</span>
+    }
+
+    @Override
+    public List&lt;Vehicule&gt; rechercherTarifSuperieurMoyenne() {
+<span class="fc" id="L149">        return vehiculeRepository.findVehiculesTarifSuperieurMoyenne();</span>
+    }
+
+    @Override
+    public Vehicule ajouterVehiculeParDefaut() {
+<span class="fc" id="L154">        String dateSuffix = LocalDateTime.now(ZoneId.systemDefault())</span>
+<span class="fc" id="L155">                .format(DateTimeFormatter.ofPattern(&quot;yyyyMMddHHmmss&quot;));</span>
+<span class="fc" id="L156">        Vehicule vehicule = new Vehicule();</span>
+<span class="fc" id="L157">        vehicule.setImmatriculation(&quot;DEF-&quot; + dateSuffix);</span>
+<span class="fc" id="L158">        vehicule.setMarque(&quot;Renault&quot;);</span>
+<span class="fc" id="L159">        vehicule.setModele(&quot;Clio&quot;);</span>
+<span class="fc" id="L160">        vehicule.setCategorie(CategorieVehicule.CITADINE);</span>
+<span class="fc" id="L161">        vehicule.setTarifJournalier(new BigDecimal(&quot;50.00&quot;));</span>
+<span class="fc" id="L162">        vehicule.setStatut(StatutVehicule.DISPONIBLE);</span>
+<span class="fc" id="L163">        return vehiculeRepository.save(vehicule);</span>
+    }
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
